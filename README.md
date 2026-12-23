@@ -80,3 +80,12 @@ teleop commands).
 
 See `docs/roadmap.md` — Milestones 1 and 2 are done; UGV SLAM/nav2 (Milestone 3)
 is the next real piece of work.
+
+## Works well with
+
+| Repo | How |
+|---|---|
+| [rosnav](https://github.com/darshmenon/rosnav) | ground navigation ideas |
+| [multi-robot-fleet-ros2](https://github.com/darshmenon/multi-robot-fleet-ros2) | air and ground teams |
+
+More robotics tools and stacks: [github.com/darshmenon](https://github.com/darshmenon?tab=repositories). If this helps you, a star on the repos you use is appreciated.
