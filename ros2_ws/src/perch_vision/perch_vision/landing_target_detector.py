@@ -1,5 +1,3 @@
-import math
-
 import cv2
 import numpy as np
 import rclpy
@@ -9,12 +7,9 @@ from nav_msgs.msg import Odometry
 from cv_bridge import CvBridge
 
 from perch_msgs.msg import LandingTarget
+from perch_vision.target_geometry import confidence, pixel_to_world
 
 TARGET_MARKER_ID = 0
-CAMERA_WIDTH = 640
-CAMERA_HEIGHT = 480
-CAMERA_HORIZONTAL_FOV = 1.4
-FOCAL_PX = (CAMERA_WIDTH / 2.0) / math.tan(CAMERA_HORIZONTAL_FOV / 2.0)
 
 
 class LandingTargetDetector(Node):
@@ -60,20 +55,14 @@ class LandingTargetDetector(Node):
             center_u = float(np.mean(marker_corners[:, 0]))
             center_v = float(np.mean(marker_corners[:, 1]))
 
-            uav_x, uav_y, altitude = self.uav_position
-            meters_per_px = max(altitude, 0.1) / FOCAL_PX
-            du = center_u - CAMERA_WIDTH / 2.0
-            dv = center_v - CAMERA_HEIGHT / 2.0
-
-            marker_world_x = uav_x - meters_per_px * dv
-            marker_world_y = uav_y - meters_per_px * du
+            marker_world_x, marker_world_y = pixel_to_world(center_u, center_v, self.uav_position)
 
             target.detected = True
             target.pose.position.x = marker_world_x
             target.pose.position.y = marker_world_y
             target.pose.position.z = 0.0
             marker_area = cv2.contourArea(marker_corners.astype(np.float32))
-            target.confidence = float(min(1.0, marker_area / 400.0))
+            target.confidence = confidence(marker_area)
         else:
             target.detected = False
             target.confidence = 0.0
